@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Premium Audio Converter — Studio-Grade Mastering in Your Browser</title>
 <meta name="description" content="Master your tracks with studio-grade DSP processing — entirely in your browser. No uploads, no waiting. True peak limiting, multiband compression, adaptive EQ and more.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.paddle.com https://*.profitwell.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.paddle.com https://public.profitwell.com https://*.paddle.com https://*.profitwell.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com; font-src https://fonts.gstatic.com https://*.paddle.com; connect-src 'self' https://inv.nadeko.net https://invidious.fdn.fr https://yt.artemislena.eu https://invidious.perennialte.ch https://vid.puffyan.us https://*.firebaseapp.com https://*.googleapis.com https://*.firebaseio.com https://*.google.com https://*.paddle.com https://*.profitwell.com; media-src 'self' blob:; img-src 'self' data: blob: https://*.paddle.com; frame-src https://*.paddle.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.paddle.com https://*.profitwell.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.paddle.com https://public.profitwell.com https://*.paddle.com https://*.profitwell.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com; font-src https://fonts.gstatic.com https://*.paddle.com; connect-src 'self' https://inv.nadeko.net https://invidious.fdn.fr https://yt.artemislena.eu https://invidious.perennialte.ch https://vid.puffyan.us https://*.firebaseapp.com https://*.googleapis.com https://*.firebaseio.com https://*.google.com https://*.paddle.com https://*.profitwell.com https://ipapi.co; media-src 'self' blob:; img-src 'self' data: blob: https://*.paddle.com; frame-src https://*.paddle.com;">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -632,6 +632,9 @@
   .stats-block::-webkit-scrollbar-track, [style*="overflow-y:auto"]::-webkit-scrollbar-track{
     background:transparent;
   }
+
+  /* User account modal */
+  #user-modal.visible{ display:flex; }
 </style>
 </head>
 <body>
@@ -3369,15 +3372,6 @@
     }
   });
 
-  async function logout() {
-    await signOut(auth);
-    localStorage.removeItem('firebaseToken');
-    let u = resetWeeklyIfNeeded(getUsage());
-    u.loggedIn = false;
-    saveUsage(u);
-    showScreen('input');
-  }
-
   loginSwitch.addEventListener('click', () => {
     loginMode = loginMode === 'signin' ? 'signup' : 'signin';
     loginBtn.textContent = loginMode === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT';
@@ -3476,18 +3470,6 @@
     paywallBtn.disabled = false;
     paywallBtn.textContent = 'SUBSCRIBE — ' + card.querySelector('.plan-price').textContent;
   });
-
-  // paywallBtn.addEventListener('click', () => {
-  //   if (!selectedPlan) return;
-  //   // Stripe / payment gateway will be plugged in here.
-  //   // For now, simulate success: grant unlimited for this session.
-  //   let u = resetWeeklyIfNeeded(getUsage());
-  //   u.loggedIn = true;
-  //   u.freeUsed = 0;
-  //   u.loginUsed = 0;
-  //   saveUsage(u);
-  //   showScreen('input');
-  // });
 
   document.getElementById('success-back-btn').addEventListener('click', () => {
     // Переходим на главный экран и обновляем статус подписки
@@ -4717,7 +4699,8 @@ if (currentPath === '/success') {
       window.showScreen('input');
     } catch (err) {
       console.error('Delete account error:', err);
-      alert('Error: ' + err.message);
+      const modalSub = document.getElementById('modal-subscription');
+      if (modalSub) { modalSub.textContent = 'Error: ' + err.message; modalSub.style.color = 'var(--red)'; }
     }
   };
 
@@ -4810,10 +4793,10 @@ if (currentPath === '/success') {
     
         // 3. Если язык не русский – проверяем страну по IP
         try {
-            const response = await fetch('https://ip-api.com/json/');
+            const response = await fetch('https://ipapi.co/json/');
             if (!response.ok) throw new Error('IP API failed');
             const data = await response.json();
-            const countryCode = data.countryCode; // 'RU', 'US', 'DE', etc.
+            const countryCode = data.country_code || data.countryCode;
             const isRussianIP = countryCode === 'RU';
             const result = isRussianIP; // true, если IP из России
             localStorage.setItem('useYooKassa', String(result));
