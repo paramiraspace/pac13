@@ -177,7 +177,7 @@
   .style-btn.active{ color:#000; background:var(--sty); border-color:var(--sty); box-shadow:0 0 12px 1px rgba(255,121,198,0.5); }
   @media (max-width:420px){ .style-btn{ font-size:13px; letter-spacing:0; white-space:nowrap; } }
   .genre-sub{
-    display:block; margin-top:4px; font-size:11px; letter-spacing:0; opacity:0.75;
+    display:block; margin-top:4px; font-family:var(--font-body); font-size:13px; letter-spacing:0.3px; opacity:0.7;
   }
   .genre-btn{
     font-family:var(--font-body); font-size:15px; letter-spacing:0.3px;
@@ -615,7 +615,23 @@
   .plan-card.selected{ transform:translateY(-2px); }
 
   /* Footer polish */
-  .footer-note span[onclick]:hover{ text-shadow:0 0 8px rgba(51,230,255,0.4); }
+  .footer-note button:hover{ text-shadow:0 0 8px rgba(51,230,255,0.4); }
+  .footer-note button:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+
+  /* Processing stage label: subtle pulse while active */
+  #processing-stage{
+    transition:opacity .2s;
+    animation:stage-fade 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes stage-fade{ 0%{opacity:0.6;} 100%{opacity:1;} }
+  @media (prefers-reduced-motion: reduce){ #processing-stage{animation:none;} }
+
+  /* A/B side buttons: smoother transitions */
+  .abw-side{ transition:background .15s, color .15s, border-color .15s; }
+
+  /* File choose button: glow on hover */
+  .file-btn{ transition:border-color .15s, color .15s; }
+  .file-row:hover .file-btn{ border-color:var(--cyan); color:var(--yellow); }
 
   /* Console processing screen: subtle vignette */
   .console{
@@ -706,7 +722,7 @@
       </div>
       <div class="hint"><span style="color:var(--dot);">Target loudness</span> −10 to −13.5 LUFS · true peak −1 dB · Max mode analyses your track and adapts width, punch, density and tone automatically · <span style="color:#ff79c6">pink = tonal style</span> · <span style="color:#c03bff">violet</span>/<span style="color:#33e6ff">cyan = effect</span> (click again to turn off)</div>
 
-       <div class="remaining-hint">free conversions today: <span id="trials-remaining">0</span> / <span id="trials-total">4</span></div>
+       <div class="remaining-hint">free conversions this week: <span id="trials-remaining">0</span> / <span id="trials-total">4</span></div>
       
       <div class="error-msg" id="input-error">⚠ paste a link or choose a file</div>
       <button class="btn" id="start-btn">START</button>
@@ -724,7 +740,8 @@
         <div class="console-pct" id="pct">0%</div>
         <div class="console-bar"><div class="console-bar-fill" id="console-bar-fill"></div></div>
       </div>
-      <div class="stage-caption">everything runs in your browser — keep this tab open while the magic happens</div>
+      <div class="stage-caption" id="processing-stage" style="color:var(--cyan); margin-top:14px;"></div>
+      <div class="stage-caption">everything runs in your browser — keep this tab open</div>
     </section>
 
     <!-- SCREEN 3 — ERROR -->
@@ -785,7 +802,7 @@
     <!-- SCREEN 5 — LOGIN -->
     <section class="screen" id="screen-login">
       <div class="login-title">FREE TRIAL USED</div>
-      <div class="login-sub">3 conversions per day are free. Sign in to get 3 more — or go unlimited.</div>
+      <div class="login-sub">4 free conversions per week. Sign in or go unlimited.</div>
 
       <div class="remaining-hint" id="login-trials-hint"></div>
 
@@ -809,7 +826,7 @@
     <!-- SCREEN 6 — PAYWALL -->
     <section class="screen" id="screen-paywall">
       <div class="paywall-title">UNLOCK UNLIMITED</div>
-      <div class="paywall-sub">you've used your daily conversions. choose a plan to keep going.</div>
+      <div class="paywall-sub">you've used your free conversions this week. choose a plan to keep going.</div>
 
       <div class="remaining-hint" id="paywall-trials-hint"></div>
 
@@ -2957,6 +2974,7 @@
     if (plan) { meta.sourceAnalysis = (meta.sourceAnalysis || []).concat(plan.report); meta.maxPlan = { stWidth: stWidth, spread: plan.spread, transientAmount: plan.transientAmount, densityMix: plan.densityMix }; }
     meta.plannedTargetLUFS = targetLUFS; meta.plannedCeilingDb = targetTruePeakDb;
     meta.sourcePeakDb = metrics.peakDb;
+    // Before / after figures for the UI meters (measured the same way on input and output).
     function scanOf(lufs, sp, sideMid) {
       return sp ? { lufs: lufs, lowDb: sp.lowDb, presenceDb: sp.presenceDb, airDb: sp.airDb, sideMidDb: sideMid } : null;
     }
@@ -4356,6 +4374,8 @@
     const styleName = selectedStyle ? ' + ' + (selectedStyle.charAt(0).toUpperCase() + selectedStyle.slice(1)) : '';
     const fxName = selectedEffect ? ' + ' + MODE_LABELS[selectedEffect] : '';
     procMode.textContent = modeName + styleName + fxName;
+    const stageInit = document.getElementById('processing-stage');
+    if (stageInit) stageInit.textContent = 'loading audio...';
     setProgress(0);
     startMeters();
 
@@ -4407,12 +4427,28 @@
         throw new Error('the DSP module failed to load on the page.');
       }
 
+      const stageEl = document.getElementById('processing-stage');
+      const stageNames = [
+        [0, 'analysing source...'],
+        [8, 'subsonic filter + headroom'],
+        [16, 'harmonic saturation'],
+        [24, 'transient shaping'],
+        [32, 'stereo enhancement'],
+        [48, 'multiband dynamics'],
+        [60, 'air exciter + tonal EQ'],
+        [75, 'adaptive EQ'],
+        [88, 'loudness + true-peak limiting'],
+      ];
       const result = await window.MasteringChain.processAudioAsync(
         leftCopy, rightCopy, sampleRate, { genre: selectedGenre, tonalStyle: selectedStyle, effect: selectedEffect },
-        (pct) => setProgress(16 + (pct/100)*84)
+        (pct) => {
+          setProgress(16 + (pct/100)*84);
+          for (let i = stageNames.length - 1; i >= 0; i--) { if (pct >= stageNames[i][0]) { stageEl.textContent = stageNames[i][1]; break; } }
+        }
       );
 
-      setProgress(100); // eases smoothly to 100 via the animation loop, then stops itself
+      stageEl.textContent = 'finalising...';
+      setProgress(100);
 
       // build outputs
       const wavBuffer = encodeWav16(result.left, result.right, sampleRate);
@@ -4483,19 +4519,23 @@
       const scanRows = [];
       if (m.scan && m.scanAfter) {
         const s = m.scan, a = m.scanAfter;
-        scanRows.push(['loudness', fmt(s.lufs,1) + ' LUFS', fmt(a.lufs,1) + ' LUFS']);
-        scanRows.push(['low end', fmt(s.lowDb,1) + ' dB', fmt(a.lowDb,1) + ' dB']);
-        scanRows.push(['presence', fmt(s.presenceDb,1) + ' dB', fmt(a.presenceDb,1) + ' dB']);
-        scanRows.push(['air', fmt(s.airDb,1) + ' dB', fmt(a.airDb,1) + ' dB']);
-        if (s.sideMidDb != null) scanRows.push(['stereo width', fmt(s.sideMidDb,1) + ' dB', fmt(a.sideMidDb,1) + ' dB']);
+        scanRows.push(['loudness', fmt(s.lufs,1) + ' LUFS', fmt(a.lufs,1) + ' LUFS', s.lufs, a.lufs]);
+        scanRows.push(['low end', fmt(s.lowDb,1) + ' dB', fmt(a.lowDb,1) + ' dB', s.lowDb, a.lowDb]);
+        scanRows.push(['presence', fmt(s.presenceDb,1) + ' dB', fmt(a.presenceDb,1) + ' dB', s.presenceDb, a.presenceDb]);
+        scanRows.push(['air', fmt(s.airDb,1) + ' dB', fmt(a.airDb,1) + ' dB', s.airDb, a.airDb]);
+        if (s.sideMidDb != null) scanRows.push(['stereo width', fmt(s.sideMidDb,1) + ' dB', fmt(a.sideMidDb,1) + ' dB', s.sideMidDb, a.sideMidDb]);
       }
       if (scanRows.length) {
         const scanHtml = '<div class="ac-title">BEFORE / AFTER</div>'
-          + '<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 10px;font-size:14px;margin-top:4px;">'
-          + '<span class="ac-k"></span><span class="ac-k" style="text-align:right;">before</span><span class="ac-k" style="text-align:right;">after</span>'
-          + scanRows.map(([k,b,a]) =>
-            '<span class="ac-k">' + k + '</span><span class="ac-v" style="text-align:right;">' + b + '</span><span style="color:var(--green);text-align:right;">' + a + '</span>'
-          ).join('')
+          + '<div style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 8px;font-size:14px;margin-top:4px;align-items:baseline;">'
+          + '<span class="ac-k"></span><span class="ac-k" style="text-align:right;">before</span><span></span><span class="ac-k" style="text-align:right;">after</span>'
+          + scanRows.map(([k,b,a,bv,av]) => {
+            const arrow = av > bv ? '▲' : av < bv ? '▼' : '●';
+            const arrowColor = av > bv ? 'var(--green)' : av < bv ? 'var(--red)' : 'var(--yellow-dim)';
+            return '<span class="ac-k">' + k + '</span><span class="ac-v" style="text-align:right;">' + b + '</span>'
+              + '<span style="color:' + arrowColor + ';font-size:10px;">' + arrow + '</span>'
+              + '<span style="color:var(--green);text-align:right;">' + a + '</span>';
+          }).join('')
           + '</div>';
         analysisCard.insertAdjacentHTML('beforeend', scanHtml);
         analysisCard.hidden = false;
