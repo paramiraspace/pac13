@@ -315,6 +315,7 @@
       cutoffHz,
       presenceDb: dB(bandEnergy(sp, 2500, 5000)) - dB(mid),   // harshness indicator
       lowDb: dB(bandEnergy(sp, 40, 120)) - dB(mid),           // low-end weight
+      airDb: dB(bandEnergy(sp, 8000, 16000)) - dB(mid),       // top-end openness (UI meters)
       // deep lows vs the bass, and the bass vs the body (average level per FFT bin)
       subDb: dB(bandMean(sp, 30, 55)) - dB(bandMean(sp, 65, 130)),
       bassDb: dB(bandMean(sp, 65, 130)) - dB(bandMean(sp, 150, 400)),
@@ -1971,6 +1972,11 @@
     if (plan) { meta.sourceAnalysis = (meta.sourceAnalysis || []).concat(plan.report); meta.maxPlan = { stWidth: stWidth, spread: plan.spread, transientAmount: plan.transientAmount, densityMix: plan.densityMix }; }
     meta.plannedTargetLUFS = targetLUFS; meta.plannedCeilingDb = targetTruePeakDb;
     meta.sourcePeakDb = metrics.peakDb;
+    // Before / after figures for the UI meters (measured the same way on input and output).
+    function scanOf(lufs, sp, sideMid) {
+      return sp ? { lufs: lufs, lowDb: sp.lowDb, presenceDb: sp.presenceDb, airDb: sp.airDb, sideMidDb: sideMid } : null;
+    }
+    meta.scan = hasLevel ? scanOf(originalLufs, spectrum, sourceSideMidDb) : null;
 
     // Each step: { pct, run(): void }.  Stages mutate left/right and meta via closures.
     const steps = [];
@@ -2135,6 +2141,7 @@
       meta.targetLUFS = targetLUFS; meta.loudnessGainDb = r5.totalGainDb;
       meta.limiterGainReductionDb = r5.limiterGainReductionDb;
       meta.truePeakCeilingDb = r5.truePeakCeilingDb; meta.truePeakAfterDb = r5.truePeakAfterDb;
+      if (meta.scan) meta.scanAfter = scanOf(r5.lufsAfter, spectralFeatures(left, right, sampleRate), measureSideMidDb(left, right, sampleRate));
     }});
 
     return {

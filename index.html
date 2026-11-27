@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Audio Converter — Studio-Grade Mastering in Your Browser</title>
+<meta name="description" content="Master your tracks with studio-grade DSP processing — entirely in your browser. No uploads, no waiting. True peak limiting, multiband compression, adaptive EQ and more.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.paddle.com https://*.profitwell.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.paddle.com https://public.profitwell.com https://*.paddle.com https://*.profitwell.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.paddle.com https://*.paddle.com; font-src https://fonts.gstatic.com https://*.paddle.com; connect-src 'self' https://inv.nadeko.net https://invidious.fdn.fr https://yt.artemislena.eu https://invidious.perennialte.ch https://vid.puffyan.us https://*.firebaseapp.com https://*.googleapis.com https://*.firebaseio.com https://*.google.com https://*.paddle.com https://*.profitwell.com; media-src 'self' blob:; img-src 'self' data: blob: https://*.paddle.com; frame-src https://*.paddle.com;">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -43,7 +45,7 @@
     padding:24px 12px;
   }
 
-  .stage{ position:relative; width:100%; max-width:480px; }
+  .stage{ position:relative; width:100%; max-width:480px; filter:drop-shadow(0 0 60px rgba(33,33,255,0.12)); }
 
   .crt{
     position:relative;
@@ -567,6 +569,69 @@
   #user-modal .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
   #user-modal .actions button { background: none; border: 2px solid var(--red); color: var(--red); padding: 8px 20px; font-family: var(--font-body); font-size: 16px; cursor: pointer; }
   #user-modal .actions button#modal-close-btn { border-color: var(--wall); color: var(--dot); }
+
+  /* ---- Enhanced UI polish ---- */
+
+  /* Smooth focus outlines for keyboard navigation */
+  .genre-btn:focus-visible, .style-btn:focus-visible, .genre-btn--character:focus-visible {
+    outline:2px solid var(--cyan); outline-offset:2px;
+  }
+
+  /* Smoother hover on main buttons */
+  .btn:hover:not(:disabled){ filter:brightness(1.08); }
+  .btn.ghost:hover{ background:rgba(51,230,255,0.08); }
+
+  /* Enhanced win-title: rainbow shimmer on DONE */
+  @keyframes neon-shift{
+    0%,100%{ text-shadow:0 0 14px rgba(255,212,0,0.85), 0 0 30px rgba(255,212,0,0.3); }
+    33%{ text-shadow:0 0 14px rgba(51,230,255,0.85), 0 0 30px rgba(51,230,255,0.3); }
+    66%{ text-shadow:0 0 14px rgba(255,59,59,0.85), 0 0 30px rgba(255,59,59,0.3); }
+  }
+  .win-title{
+    animation:neon-shift 2.4s ease-in-out infinite;
+  }
+
+  /* Better download button: pulsing glow */
+  @keyframes dl-pulse{
+    0%,100%{ box-shadow:0 4px 0 #0a5560, 0 4px 14px rgba(51,230,255,0.35); }
+    50%{ box-shadow:0 4px 0 #0a5560, 0 4px 24px rgba(51,230,255,0.55), 0 0 40px rgba(51,230,255,0.15); }
+  }
+  .download-btn{ animation:dl-pulse 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .download-btn{ animation:none; } .win-title{ animation:none; } }
+
+  /* Stats block: subtle gradient left border */
+  .stats-block{
+    border-left:3px solid; border-image:linear-gradient(to bottom, var(--cyan), var(--wall)) 1;
+  }
+
+  /* Analysis card: green glow */
+  .analysis-card{
+    box-shadow:0 0 12px rgba(93,255,138,0.1), inset 0 0 10px rgba(93,255,138,0.05);
+  }
+
+  /* Smoother plan-card transitions */
+  .plan-card{ transition:border-color .2s ease, box-shadow .2s ease, transform .15s ease; }
+  .plan-card:hover{ transform:translateY(-2px); }
+  .plan-card.selected{ transform:translateY(-2px); }
+
+  /* Footer polish */
+  .footer-note span[onclick]:hover{ text-shadow:0 0 8px rgba(51,230,255,0.4); }
+
+  /* Console processing screen: subtle vignette */
+  .console{
+    background:radial-gradient(ellipse at center, #020210 0%, #000 100%);
+  }
+
+  /* Scroll thumb for stats and legal sections */
+  .stats-block::-webkit-scrollbar, [style*="overflow-y:auto"]::-webkit-scrollbar{
+    width:6px;
+  }
+  .stats-block::-webkit-scrollbar-thumb, [style*="overflow-y:auto"]::-webkit-scrollbar-thumb{
+    background:var(--wall-dark); border-radius:3px;
+  }
+  .stats-block::-webkit-scrollbar-track, [style*="overflow-y:auto"]::-webkit-scrollbar-track{
+    background:transparent;
+  }
 </style>
 </head>
 <body>
@@ -590,7 +655,7 @@
       <span></span><span></span><span></span><span></span><span></span><span></span>
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
-    <div class="subtitle">in-browser audio enhancement — nothing leaves your device</div>
+    <div class="subtitle">studio-grade audio mastering — entirely in your browser</div>
 
     <!-- SCREEN 1 — INPUT -->
     <section class="screen active" id="screen-input">
@@ -613,16 +678,16 @@
       <div class="genre-row" id="genre-row">
         <div class="field-label" style="margin-top:20px;">processing</div>
         <div class="genre-grid genre-grid--levels level-grid">
-          <div class="genre-btn genre-btn--max" data-genre="max">Max</div>
-          <div class="genre-btn active" data-genre="soulfunk">Strong</div>
-          <div class="genre-btn" data-genre="hiphop">Medium</div>
-          <div class="genre-btn" data-genre="edm">Light</div>
+          <div class="genre-btn genre-btn--max" data-genre="max" role="button" tabindex="0">Max</div>
+          <div class="genre-btn active" data-genre="soulfunk" role="button" tabindex="0">Strong</div>
+          <div class="genre-btn" data-genre="hiphop" role="button" tabindex="0">Medium</div>
+          <div class="genre-btn" data-genre="edm" role="button" tabindex="0">Light</div>
         </div>
         <div class="field-label" style="margin-top:14px;">tonal style <span style="text-transform:none; opacity:0.6;">(optional)</span></div>
         <div class="genre-grid genre-grid--levels style-grid" id="style-grid">
-          <div class="style-btn" data-style="acoustic">Acoustic-Live</div>
-          <div class="style-btn" data-style="modern">Modern</div>
-          <div class="style-btn" data-style="electronic">Electronic</div>
+          <div class="style-btn" data-style="acoustic" role="button" tabindex="0">Acoustic-Live</div>
+          <div class="style-btn" data-style="modern" role="button" tabindex="0">Modern</div>
+          <div class="style-btn" data-style="electronic" role="button" tabindex="0">Electronic</div>
         </div>
         <div class="field-label" style="margin-top:14px;">effect on top <span style="text-transform:none; opacity:0.6;">(optional)</span></div>
         <div class="genre-grid genre-grid--effects">
@@ -636,7 +701,7 @@
           </div>
         </div>
       </div>
-      <div class="hint">target — −10…−13.5 LUFS depending on mode (Max reads the track and sets width, punch, density and tone for it) (firmly normalized to target) · true peak −1 dB · <span style="color:#ff79c6">pink = tonal style</span>, <span style="color:#c03bff">violet</span> / <span style="color:#33e6ff">cyan = effect on top</span> (click again to turn off)</div>
+      <div class="hint"><span style="color:var(--dot);">Target loudness</span> −10 to −13.5 LUFS · true peak −1 dB · Max mode analyses your track and adapts width, punch, density and tone automatically · <span style="color:#ff79c6">pink = tonal style</span> · <span style="color:#c03bff">violet</span>/<span style="color:#33e6ff">cyan = effect</span> (click again to turn off)</div>
 
        <div class="remaining-hint">free conversions today: <span id="trials-remaining">0</span> / <span id="trials-total">4</span></div>
       
@@ -648,6 +713,7 @@
     <section class="screen" id="screen-loading">
       <div class="console">
         <div class="console-title">PROCESSING</div>
+        <div class="stage-caption" id="processing-mode" style="margin:-16px 0 16px; color:var(--yellow);"></div>
         <div class="pac-track" id="pac-track">
           <div class="pac-dots" id="pac-dots"></div>
           <div class="pac-man" id="pac-man"></div>
@@ -655,7 +721,7 @@
         <div class="console-pct" id="pct">0%</div>
         <div class="console-bar"><div class="console-bar-fill" id="console-bar-fill"></div></div>
       </div>
-      <div class="stage-caption">keep this tab open — everything runs locally and may take up to a minute on long tracks</div>
+      <div class="stage-caption">everything runs in your browser — keep this tab open while the magic happens</div>
     </section>
 
     <!-- SCREEN 3 — ERROR -->
@@ -667,8 +733,8 @@
 
     <!-- SCREEN 4 — DONE -->
     <section class="screen" id="screen-win">
-      <div class="win-title">DONE</div>
-      <div class="win-sub">your track is ready</div>
+      <div class="win-title">READY</div>
+      <div class="win-sub">your track has been mastered</div>
 
       <!-- A/B MONITOR: waveform with before/after switching (logic: ABPlayer in the main script) -->
       <div class="abw" id="ab-window">
@@ -761,6 +827,7 @@
         </div>
       </div>
 
+      <div class="error-msg" id="paywall-error">error</div>
       <button class="btn" id="paywall-btn" disabled>SELECT A PLAN</button>
       <div class="plan-note">
         <a id="paywall-back-btn">log out and go back</a>
@@ -894,7 +961,7 @@
         &nbsp;|&nbsp;
         <span onclick="window.showScreen('refund')" style="color: var(--cyan); text-decoration:underline; cursor:pointer;">Refund Policy</span>
       </div>
-      <span>PREMIUM AUDIO CONVERTER — PROTOTYPE</span>
+      <span>PREMIUM AUDIO CONVERTER</span>
     </div>
   </div>
 </div>
@@ -1230,6 +1297,7 @@
       cutoffHz,
       presenceDb: dB(bandEnergy(sp, 2500, 5000)) - dB(mid),   // harshness indicator
       lowDb: dB(bandEnergy(sp, 40, 120)) - dB(mid),           // low-end weight
+      airDb: dB(bandEnergy(sp, 8000, 16000)) - dB(mid),       // top-end openness (UI meters)
       // deep lows vs the bass, and the bass vs the body (average level per FFT bin)
       subDb: dB(bandMean(sp, 30, 55)) - dB(bandMean(sp, 65, 130)),
       bassDb: dB(bandMean(sp, 65, 130)) - dB(bandMean(sp, 150, 400)),
@@ -2886,6 +2954,10 @@
     if (plan) { meta.sourceAnalysis = (meta.sourceAnalysis || []).concat(plan.report); meta.maxPlan = { stWidth: stWidth, spread: plan.spread, transientAmount: plan.transientAmount, densityMix: plan.densityMix }; }
     meta.plannedTargetLUFS = targetLUFS; meta.plannedCeilingDb = targetTruePeakDb;
     meta.sourcePeakDb = metrics.peakDb;
+    function scanOf(lufs, sp, sideMid) {
+      return sp ? { lufs: lufs, lowDb: sp.lowDb, presenceDb: sp.presenceDb, airDb: sp.airDb, sideMidDb: sideMid } : null;
+    }
+    meta.scan = hasLevel ? scanOf(originalLufs, spectrum, sourceSideMidDb) : null;
 
     // Each step: { pct, run(): void }.  Stages mutate left/right and meta via closures.
     const steps = [];
@@ -3050,6 +3122,7 @@
       meta.targetLUFS = targetLUFS; meta.loudnessGainDb = r5.totalGainDb;
       meta.limiterGainReductionDb = r5.limiterGainReductionDb;
       meta.truePeakCeilingDb = r5.truePeakCeilingDb; meta.truePeakAfterDb = r5.truePeakAfterDb;
+      if (meta.scan) meta.scanAfter = scanOf(r5.lufsAfter, spectralFeatures(left, right, sampleRate), measureSideMidDb(left, right, sampleRate));
     }});
 
     return {
@@ -3316,42 +3389,37 @@
     showScreen('input');
   });
 
+  const paywallError = document.getElementById('paywall-error');
+  function showPaywallError(msg) {
+    paywallError.textContent = msg;
+    paywallError.classList.add('show');
+  }
+
   paywallBtn.addEventListener('click', async () => {
+    paywallError.classList.remove('show');
     if (!selectedPlan) {
-        alert('Please select a plan first.');
+        showPaywallError('Please select a plan first.');
         return;
     }
 
-    // Определяем, какой провайдер использовать
-    const useYooKassa = await shouldUseYooKassa(); //true; 
+    const useYooKassa = typeof shouldUseYooKassa === 'function' ? await shouldUseYooKassa() : false;
 
     if (useYooKassa) {
-        // --- Российский пользователь → ЮKassa ---
         try {
             const token = await window.getFirebaseToken();
-            if (!token) {
-                showLoginScreen();
-                return;
-            }
+            if (!token) { showLoginScreen(); return; }
 
-            // Маппинг планов на цены для ЮKassa (в рублях)
             const priceMapRub = {
-                'weekly': '500',   // например, 500 руб/неделя
-                'yearly': '3000',  // 3000 руб/год
-                'lifetime': '6000' // 6000 руб (единоразово)
+                'weekly': '500',
+                'yearly': '3000',
+                'lifetime': '6000'
             };
             const amount = priceMapRub[selectedPlan];
-            if (!amount) {
-                alert('Invalid plan selected.');
-                return;
-            }
+            if (!amount) { showPaywallError('Invalid plan selected.'); return; }
 
             const response = await fetch('/api/create-yookassa-payment', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
-                },
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({ plan: selectedPlan, amount }),
             });
 
@@ -3359,63 +3427,42 @@
             if (data.confirmationUrl) {
                 window.location.href = data.confirmationUrl;
             } else {
-                alert('Ошибка: ' + (data.error || 'не удалось создать платёж'));
+                showPaywallError(data.error || 'Could not create payment.');
             }
         } catch (err) {
-            console.error('❌ Ошибка оплаты через ЮKassa:', err);
-            alert('Не удалось начать оплату. Попробуйте позже.');
+            console.error('Payment error:', err);
+            showPaywallError('Could not start payment. Please try again later.');
         }
     } else {
-      if (!selectedPlan) {
-        alert('Please select a plan first.');
-        return;
-      }
-    
       const priceMap = {
         'weekly': 'pri_01m19tj9f3e1xgb1qhs5ayn18f',
         'yearly': 'pri_01m19tk7zz8j4q4fg8f8fybjkb',
         'lifetime': 'pri_01m19tmdjaay21rqyatcnbjma5'
       };
-    
+
       const priceId = priceMap[selectedPlan];
-      if (!priceId) {
-        alert('Invalid plan selected.');
-        return;
-      }
-    
+      if (!priceId) { showPaywallError('Invalid plan selected.'); return; }
+
       try {
         const token = await window.getFirebaseToken();
-        if (!token) {
-          showLoginScreen();
-          return;
-        }
-    
+        if (!token) { showLoginScreen(); return; }
+
         const response = await fetch('/api/create-checkout', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ priceId })
         });
-    
+
         const data = await response.json();
-        console.log('Ответ сервера:', data);
-    
+
         if (data.checkoutUrl) {
-          // ✅ Открываем оплату в новой вкладке (обходит блокировку попапов)
-          //window.open(data.checkout.url, '_blank');
-          // Или для перехода в текущей вкладке:
-          // window.location.href = data.checkoutUrl;
-          Paddle.Checkout.open({
-            transactionId: data.transactionId,
-          });
+          Paddle.Checkout.open({ transactionId: data.transactionId });
         } else {
-          alert('Ошибка: ' + (data.error || 'не удалось создать платёжную ссылку'));
+          showPaywallError(data.error || 'Could not create checkout.');
         }
       } catch (err) {
-        console.error('❌ Ошибка оплаты:', err);
-        alert('Failed to start payment: ' + err.message);
+        console.error('Payment error:', err);
+        showPaywallError('Failed to start payment: ' + err.message);
       }
     }
   });
@@ -4145,6 +4192,12 @@
   const MODE_LABELS = {
     max: 'Max', soulfunk: 'Strong', hiphop: 'Medium', edm: 'Light', tape: 'Tape / VHS effect', vinyl: 'Vinyl effect',
   };
+  genreRow.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const btn = e.target.closest('.genre-btn');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
   genreRow.addEventListener('click', (e) => {
     const btn = e.target.closest('.genre-btn');
     if (!btn) return;
@@ -4179,6 +4232,12 @@
   // Tonal style: optional, one of three; clicking the active one turns it off.
   const styleGrid = document.getElementById('style-grid');
   let selectedStyle = null;
+  styleGrid.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const btn = e.target.closest('.style-btn');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
   styleGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('.style-btn');
     if (!btn) return;
@@ -4310,6 +4369,11 @@
     
     revokeAll();
     showScreen('loading');
+    const procMode = document.getElementById('processing-mode');
+    const modeName = MODE_LABELS[selectedGenre] || selectedGenre;
+    const styleName = selectedStyle ? ' + ' + (selectedStyle.charAt(0).toUpperCase() + selectedStyle.slice(1)) : '';
+    const fxName = selectedEffect ? ' + ' + MODE_LABELS[selectedEffect] : '';
+    procMode.textContent = modeName + styleName + fxName;
     setProgress(0);
     startMeters();
 
@@ -4348,7 +4412,7 @@
       }
 
       if(audioBuffer.duration > 600){
-        throw new Error('track is longer than 10 minutes (' + Math.round(audioBuffer.duration/60) + ' min). Prototype limit is 10 minutes per track.');
+        throw new Error('track is longer than 10 minutes (' + Math.round(audioBuffer.duration/60) + ' min). The limit is 10 minutes per track.');
       }
 
       const sampleRate = audioBuffer.sampleRate;
@@ -4432,6 +4496,29 @@
 
       const m = result.meta;
       renderAnalysisCard(m.sourceAnalysis);
+
+      // Build compact before/after comparison from scan data
+      const scanRows = [];
+      if (m.scan && m.scanAfter) {
+        const s = m.scan, a = m.scanAfter;
+        scanRows.push(['loudness', fmt(s.lufs,1) + ' LUFS', fmt(a.lufs,1) + ' LUFS']);
+        scanRows.push(['low end', fmt(s.lowDb,1) + ' dB', fmt(a.lowDb,1) + ' dB']);
+        scanRows.push(['presence', fmt(s.presenceDb,1) + ' dB', fmt(a.presenceDb,1) + ' dB']);
+        scanRows.push(['air', fmt(s.airDb,1) + ' dB', fmt(a.airDb,1) + ' dB']);
+        if (s.sideMidDb != null) scanRows.push(['stereo width', fmt(s.sideMidDb,1) + ' dB', fmt(a.sideMidDb,1) + ' dB']);
+      }
+      if (scanRows.length) {
+        const scanHtml = '<div class="ac-title">BEFORE / AFTER</div>'
+          + '<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 10px;font-size:14px;margin-top:4px;">'
+          + '<span class="ac-k"></span><span class="ac-k" style="text-align:right;">before</span><span class="ac-k" style="text-align:right;">after</span>'
+          + scanRows.map(([k,b,a]) =>
+            '<span class="ac-k">' + k + '</span><span class="ac-v" style="text-align:right;">' + b + '</span><span style="color:var(--green);text-align:right;">' + a + '</span>'
+          ).join('')
+          + '</div>';
+        analysisCard.insertAdjacentHTML('beforeend', scanHtml);
+        analysisCard.hidden = false;
+      }
+
       statsBlock.innerHTML = [
         ['processing', MODE_LABELS[m.genre] || m.genreLabel],
         ['tonal style', m.tonalStyleLabel || 'off'],
@@ -4483,19 +4570,6 @@
   document.getElementById('terms-back-btn').addEventListener('click', () => showScreen('input'));
   document.getElementById('privacy-back-btn').addEventListener('click', () => showScreen('input'));
   document.getElementById('refund-back-btn').addEventListener('click', () => showScreen('input'));
-
-  // Кнопка на экране успеха
-  document.getElementById('success-back-btn').addEventListener('click', () => {
-    showScreen('input');
-    location.reload(); // перезагружаем, чтобы обновить статус подписки
-  });
-  
-  // Кнопка на экране отмены
-  document.getElementById('cancel-back-btn').addEventListener('click', () => {
-    showScreen('input');
-    // Можно без reload, но для чистоты можно оставить
-    location.reload();
-  });
 
   urlInput.addEventListener('input', () => { if(urlInput.value) { fileInput.value=''; fileNameDisplay.textContent=''; } });
 
