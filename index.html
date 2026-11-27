@@ -681,10 +681,10 @@
       <div class="genre-row" id="genre-row">
         <div class="field-label" style="margin-top:20px;">processing</div>
         <div class="genre-grid genre-grid--levels level-grid">
-          <div class="genre-btn genre-btn--max" data-genre="max" role="button" tabindex="0">Max</div>
-          <div class="genre-btn active" data-genre="soulfunk" role="button" tabindex="0">Strong</div>
-          <div class="genre-btn" data-genre="hiphop" role="button" tabindex="0">Medium</div>
-          <div class="genre-btn" data-genre="edm" role="button" tabindex="0">Light</div>
+          <div class="genre-btn genre-btn--max" data-genre="max" role="button" tabindex="0">Max<span class="genre-sub">adaptive · loudest</span></div>
+          <div class="genre-btn active" data-genre="soulfunk" role="button" tabindex="0">Strong<span class="genre-sub">punchy &amp; warm</span></div>
+          <div class="genre-btn" data-genre="hiphop" role="button" tabindex="0">Medium<span class="genre-sub">balanced</span></div>
+          <div class="genre-btn" data-genre="edm" role="button" tabindex="0">Light<span class="genre-sub">gentle touch</span></div>
         </div>
         <div class="field-label" style="margin-top:14px;">tonal style <span style="text-transform:none; opacity:0.6;">(optional)</span></div>
         <div class="genre-grid genre-grid--levels style-grid" id="style-grid">
@@ -736,8 +736,8 @@
 
     <!-- SCREEN 4 — DONE -->
     <section class="screen" id="screen-win">
-      <div class="win-title">READY</div>
-      <div class="win-sub">your track has been mastered</div>
+      <div class="win-title">READY!</div>
+      <div class="win-sub">your track has been mastered — listen and compare</div>
 
       <!-- A/B MONITOR: waveform with before/after switching (logic: ABPlayer in the main script) -->
       <div class="abw" id="ab-window">
@@ -956,16 +956,16 @@
       <button class="btn ghost" id="refund-back-btn" style="margin-top:16px;">BACK</button>
     </section>
     
-    <div class="footer-note" style="text-align:center; font-size:12px; color:#4d4d84; margin-top:20px; letter-spacing:0.4px;">
+    <nav class="footer-note" style="text-align:center; font-size:12px; color:#4d4d84; margin-top:20px; letter-spacing:0.4px;" aria-label="Legal">
       <div style="margin-bottom:6px;">
-        <span onclick="window.showScreen('terms')" style="color: var(--cyan); text-decoration:underline; cursor:pointer;">Terms of Service</span>
+        <button type="button" onclick="window.showScreen('terms')" style="all:unset; color:var(--cyan); text-decoration:underline; cursor:pointer; font:inherit; letter-spacing:inherit;">Terms of Service</button>
         &nbsp;|&nbsp;
-        <span onclick="window.showScreen('privacy')" style="color: var(--cyan); text-decoration:underline; cursor:pointer;">Privacy Notice</span>
+        <button type="button" onclick="window.showScreen('privacy')" style="all:unset; color:var(--cyan); text-decoration:underline; cursor:pointer; font:inherit; letter-spacing:inherit;">Privacy Notice</button>
         &nbsp;|&nbsp;
-        <span onclick="window.showScreen('refund')" style="color: var(--cyan); text-decoration:underline; cursor:pointer;">Refund Policy</span>
+        <button type="button" onclick="window.showScreen('refund')" style="all:unset; color:var(--cyan); text-decoration:underline; cursor:pointer; font:inherit; letter-spacing:inherit;">Refund Policy</button>
       </div>
       <span>PREMIUM AUDIO CONVERTER</span>
-    </div>
+    </nav>
   </div>
 </div>
 
